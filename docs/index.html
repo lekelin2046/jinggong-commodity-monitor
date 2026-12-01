@@ -121,7 +121,7 @@ const BOARDS = [
         ? `${dates.length} 天 · 至 ${dates[dates.length - 1]}`
         : "暂无数据";
     } catch (e) {
-      el.textContent = "数据未就绪";
+      el.textContent = e.message === "403" ? "需令牌查看" : "数据未就绪";
     }
   }));
 })();

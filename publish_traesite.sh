@@ -58,6 +58,11 @@ if [[ -z "${TRAE_PROJECT_ID:-}" && -f "$ENV_FILE" ]]; then
     set -a; . "$ENV_FILE"; set +a
 fi
 
+# 门禁相关变量必须始终生效（无论是否已在 Trae 会话内），否则会静默退回明文发布
+if [[ -f "$ENV_FILE" ]]; then
+    eval "$(grep -E '^export TRAE_(GATE_ENABLED|GATE_BOARDS|TOKEN_[A-Z]+)=' "$ENV_FILE")"
+fi
+
 if [[ -z "${TRAE_PROJECT_ID:-}" || -z "${TRAE_JWT_TOKEN_PATH:-}" ]]; then
     log "跳过：未找到 TRAE_PROJECT_ID / TRAE_JWT_TOKEN_PATH（需 $ENV_FILE）"
     exit 2
@@ -131,14 +136,29 @@ SRC_DIR="$(mktemp -d "${TMPROOT%/}/trae-deploy.XXXXXX")"
 cleanup() { rm -rf "$SRC_DIR"; }
 trap cleanup EXIT
 
-mkdir -p "$SRC_DIR/public"
-if ! rsync -a \
-        --exclude='.DS_Store' --exclude='._*' \
-        --exclude='.nojekyll' --exclude='*.bak-*' \
-        "$ROOT/docs/" "$SRC_DIR/public/"; then
-    log "失败：复制 docs/ 出错"
-    notify "复制 docs/ 失败"
-    exit 1
+PY_BIN="$ROOT/.venv/bin/python"
+[[ -x "$PY_BIN" ]] || PY_BIN="/Users/siqi/.workbuddy/binaries/python/envs/jinggong/bin/python"
+
+if [[ "${TRAE_GATE_ENABLED:-0}" == "1" ]]; then
+    # 加密发布：看板数据加密为 data.enc + 注入解锁门禁；仓库 docs/ 仍为明文，GitHub Pages 不受影响
+    log "加密模式：看板 ${TRAE_GATE_BOARDS:-jinggong}"
+    if ! "$PY_BIN" "$ROOT/tools/traesite_gate.py" \
+            --docs "$ROOT/docs" --out "$SRC_DIR/public" \
+            --boards "${TRAE_GATE_BOARDS:-jinggong}" >>"$LOG_FILE" 2>&1; then
+        log "失败：加密构建出错（详见 $LOG_FILE）"
+        notify "加密构建失败，本次未发布"
+        exit 1
+    fi
+else
+    mkdir -p "$SRC_DIR/public"
+    if ! rsync -a \
+            --exclude='.DS_Store' --exclude='._*' \
+            --exclude='.nojekyll' --exclude='*.bak-*' \
+            "$ROOT/docs/" "$SRC_DIR/public/"; then
+        log "失败：复制 docs/ 出错"
+        notify "复制 docs/ 失败"
+        exit 1
+    fi
 fi
 
 file_count=$(find "$SRC_DIR/public" -type f | wc -l | tr -d ' ')
