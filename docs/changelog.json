@@ -30290,6 +30290,16 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "3a6e83efbc115fc0d12625b61dca6bea139c5efb"
+    },
+    {
+      "ts": "2026-12-01T17:05:18",
+      "date_row": "2026-12-01",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "b4170ffbc18294f58df0676bc8268b4ee2b34408"
     }
   ]
 }
