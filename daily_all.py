@@ -354,6 +354,31 @@ def _push_all(notes: List[str]) -> bool:
     return bool(publish_to_github(files, msg, cwd=str(SCRIPT_DIR)))
 
 
+def _publish_traesite() -> Tuple[str, str]:
+    """把 docs/ 发布到 Traesite 静态站点（GitHub Pages 之外的第二个对外入口）。
+
+    独立于推送链路：失败不影响抓取结果，也不改变本脚本退出码。
+    - ok：发布成功
+    - skip：Trae 登录令牌过期或未配置（令牌约 7 天轮换，打开 Trae 即续期）
+    - fail：发布失败，脚本自身已写日志并弹系统通知
+    """
+    script = SCRIPT_DIR / "publish_traesite.sh"
+    if not script.is_file():
+        return "skip", "未找到 publish_traesite.sh"
+    try:
+        proc = subprocess.run(
+            ["/bin/bash", str(script)],
+            cwd=str(SCRIPT_DIR), capture_output=True, text=True, timeout=600,
+        )
+    except subprocess.TimeoutExpired:
+        return "fail", "发布超时（600s）"
+    if proc.returncode == 0:
+        return "ok", "已发布到 Traesite"
+    if proc.returncode == 2:
+        return "skip", "跳过（Trae 令牌过期或未配置）"
+    return "fail", f"发布失败 rc={proc.returncode}，详见 logs/traesite_publish.log"
+
+
 # --------------------------------------------------------------------------
 # 主流程
 # --------------------------------------------------------------------------
@@ -486,6 +511,15 @@ def main() -> int:
             notes.append(f"⚠ {tungsten_note}")
         pushed = _push_all(notes) if notes else False
 
+    # ===== Traesite 发布（双通道：GitHub Pages 之外再发一份）=====
+    traesite_state, traesite_note = "", ""
+    if not args.dry_run and todo:
+        print(f"\n{'-' * 72}")
+        print("Traesite 发布")
+        print("-" * 72)
+        traesite_state, traesite_note = _publish_traesite()
+        print(f"  → {traesite_note}")
+
     # ===== 汇总 =====
     total_dur = time.time() - total_t0
     ok_n = sum(1 for r in results if r[1] == "ok")
@@ -511,6 +545,9 @@ def main() -> int:
             print(f"     - 不完整 {it}")
     if not args.dry_run:
         print(f"  推送：{'✅ 已推送' if pushed else '❌ 未推送或失败'}")
+    if traesite_state:
+        t_icon = {"ok": "✅", "skip": "⚠️", "fail": "❌"}.get(traesite_state, "?")
+        print(f"  Traesite：{t_icon} {traesite_note}")
     print()
 
     return 0 if fail_n == 0 else 1

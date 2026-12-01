@@ -295,6 +295,19 @@ def write_excel(all_prices: dict) -> int:
         else:
             # 延后回填的品种（如 LME_AL）不算「缺失」，避免每日假告警
             (deferred if code in DEFERRED_CODES else skipped).append(code)
+    # 阶段 1（2026-11-29）：主流程直写 SQLite（读侧权威）。
+    # 先写库再写 Excel：即使 Excel 保存失败/文件损坏，当日数据仍在库中，导出不受影响。
+    # 库故障只告警、不阻断——Excel 落盘与后续导出仍走原有路径。
+    try:
+        from jinggong_monitor import storage
+        day_prices = {code: float(all_prices[code])
+                      for code, _src in COL_MAP.values()
+                      if code in all_prices and all_prices[code] is not None}
+        n_db = storage.upsert_day("jinggong", date_str, day_prices, source="auto_cron")
+        print(f"  DB: 写入 {n_db} 项 -> data/market.db")
+    except Exception as e:
+        print(f"  ⚠️ DB 写入失败（{type(e).__name__}: {e}），Excel 仍照常落盘")
+
     # 原子保存 + 写前备份（备份落 backups/精工/，同一自然日一份）。
     # 注意：原先只有 9:00 的 LME 任务会备份主表，15:00 主流程是「无备份覆盖」，
     # 导致一天只有一个备份时点；此处补齐。

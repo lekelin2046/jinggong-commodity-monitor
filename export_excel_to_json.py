@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 """
-Excel -> JSON 导出脚本
-读取 2026年有色金属市场价格.xlsx 的"日均价（2026年市场）"sheet，
-输出 docs/data.json 供看板 HTML 动态加载。
+导出 data.json 供看板 HTML 动态加载。
 
-用法: python3 export_excel_to_json.py [excel_path]
+阶段 1（2026-11-29）：数据源由 Excel 改为 SQLite
+------------------------------------------------
+默认路径：Excel → 对齐进库（data/market.db）→ 从库导出 docs/data.json。
+Excel 仍是人工回写的入口（以 Excel 为准），但不再直接参与 JSON 生成，
+因此 Excel 损坏/缺失时仍能从库导出，看板不会空白。
+
+回退：`python3 export_excel_to_json.py --from-excel` 走旧的「直接解析 Excel」路径，
+用于库故障时应急；库异常时也会自动回退。
+
+用法: python3 export_excel_to_json.py [--from-excel] [excel_path]
 默认: 2026年有色金属市场价格.xlsx
 """
 
@@ -26,6 +33,7 @@ SCRIPT_DIR = Path(__file__).parent
 # 落盘安全层（2026-10-15 引入）：原子写 + 写前备份
 sys.path.insert(0, str(SCRIPT_DIR / "jinggong_monitor"))
 from safe_io import atomic_write_json  # noqa: E402
+from jinggong_monitor import storage  # noqa: E402
 
 # 数据源：2026年有色金属市场价格.xlsx（主人指定的唯一数据源）
 DEFAULT_EXCEL = SCRIPT_DIR / "2026年有色金属市场价格.xlsx"
@@ -162,8 +170,50 @@ def export(excel_path: str, output_path: str):
     print(f"  Size: {os.path.getsize(output_path)} bytes")
 
 
+def export_from_db(output_path: str, excel_path: Path = DEFAULT_EXCEL) -> bool:
+    """Excel（若在）→ 对齐进库 → 从库导出 JSON。返回 True 表示走了库。"""
+    excel = Path(excel_path)
+    sync_note = "Excel 不存在，直接从库导出"
+    if excel.exists():
+        try:
+            st = storage.sync_jinggong_from_excel(excel)
+            if st["added"] or st["updated"]:
+                sync_note = f"库已对齐 Excel（+{st['added']} ~{st['updated']}）"
+            else:
+                sync_note = "库与 Excel 一致"
+            if st["only_in_db"]:
+                sync_note += f"；⚠️ 库内有 {st['only_in_db']} 项 Excel 没有（已保留）"
+        except Exception as e:  # Excel 读不了不应阻断导出
+            sync_note = f"⚠️ 对齐 Excel 失败（{type(e).__name__}: {e}），按库内现有数据导出"
+
+    doc = storage.build_jinggong_doc()
+    if not doc["data"]:
+        print("ERROR: 库内精工数据为空，回退 Excel 解析", file=sys.stderr)
+        return False
+
+    atomic_write_json(output_path, doc, indent=2,
+                      backup=True, backup_dir=SCRIPT_DIR / "backups" / "精工")
+    print(f"OK: {doc['total_days']} days exported (source: SQLite)")
+    print(f"  Sync: {sync_note}")
+    print(f"  Output: {output_path}")
+    print(f"  Latest: {doc['last_updated']}")
+    print(f"  Size: {os.path.getsize(output_path)} bytes")
+    return True
+
+
 if __name__ == "__main__":
-    excel_path = sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_EXCEL)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    excel_path = args[0] if args else str(DEFAULT_EXCEL)
+
+    if "--from-excel" not in sys.argv:
+        try:
+            if export_from_db(str(OUTPUT_JSON), Path(excel_path)):
+                raise SystemExit(0)
+        except SystemExit:
+            raise
+        except Exception as e:
+            print(f"⚠️ 从库导出失败（{type(e).__name__}: {e}），回退 Excel 解析", file=sys.stderr)
+
     if not os.path.exists(excel_path):
         print(f"ERROR: File not found: {excel_path}", file=sys.stderr)
         sys.exit(1)
