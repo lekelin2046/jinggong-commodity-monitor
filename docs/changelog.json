@@ -29980,6 +29980,16 @@
       "source": "auto_cron",
       "editor": "中钨在线官方报价表",
       "commit": "428bfffa543429f22b052e6f2d135cc6ecd3d6b4"
+    },
+    {
+      "ts": "2026-12-01T09:22:02",
+      "date_row": "2026-11-30",
+      "code": "LME_AL",
+      "old": null,
+      "new": 2929.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "dcf5528828aef846d2a63ea6a8c45950bbbc966a"
     }
   ]
 }
