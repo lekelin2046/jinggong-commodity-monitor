@@ -154,6 +154,7 @@ else
     if ! rsync -a \
             --exclude='.DS_Store' --exclude='._*' \
             --exclude='.nojekyll' --exclude='*.bak-*' \
+            --exclude='editor.html' \
             "$ROOT/docs/" "$SRC_DIR/public/"; then
         log "失败：复制 docs/ 出错"
         notify "复制 docs/ 失败"

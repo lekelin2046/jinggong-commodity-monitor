@@ -63,7 +63,22 @@ BOARDS = {
         ],
     },
 }
-IGNORE = shutil.ignore_patterns(".DS_Store", "._*", "*.bak-*", ".nojekyll")
+IGNORE = shutil.ignore_patterns(
+    ".DS_Store", "._*", "*.bak-*", ".nojekyll",
+    # 编辑器只能对着明文 data.json 工作；Traesite 副本里该文件已被删除，
+    # 页面上加载为空，此时保存会把整份数据覆盖成空。故不发布该文件。
+    "editor.html",
+)
+
+# 变更记录含 3000+ 条带具体价格的 old/new，必须与看板同等级加密。
+# 页面在根目录、用精工令牌解锁，不属于任何单一看板。
+CHANGELOG = {
+    "page": "changelog.html",
+    "token_env": "TRAE_TOKEN_JINGGONG",
+    "src": "changelog.json",
+    "enc": "changelog.enc",
+    "match": "/changelog.json",
+}
 
 
 def b64(data: bytes) -> str:
@@ -90,6 +105,13 @@ GATE_JS = r"""
 (function () {
   var CFG = __CFG__;
   var LS = "bd_tok_" + CFG.board;
+
+  // 发布副本里需要隐藏的入口（例如 editor.html 不随 Traesite 发布）
+  if (CFG.hide) {
+    var st = document.createElement("style");
+    st.textContent = CFG.hide.join(",") + "{display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
 
   function b64ToBytes(s) {
     var b = atob(s), u = new Uint8Array(b.length);
@@ -248,8 +270,32 @@ def build(docs: Path, out: Path, boards: list[str]) -> dict:
             "probe": mapping[0][1],
             "map": mapping,
         }
+        if board == "jinggong":
+            # 精工页有「编辑数据」按钮，指向未随 Traesite 发布的 editor.html
+            cfg["hide"] = ['a[href*="editor.html"]']
         page.write_text(inject(page.read_text(encoding="utf-8"), cfg), encoding="utf-8")
         summary["boards"].append(board)
+
+    # 变更记录：根目录页面 + 精工令牌，避免明文泄露全部历史价格
+    chg_page = out / CHANGELOG["page"]
+    chg_src = docs / CHANGELOG["src"]
+    if chg_page.exists() and chg_src.exists():
+        token = os.environ.get(CHANGELOG["token_env"], "").strip()
+        if not token:
+            raise SystemExit(f"缺少环境变量 {CHANGELOG['token_env']}，无法加密 {CHANGELOG['src']}")
+        box = encrypt(chg_src.read_bytes(), token)
+        (out / CHANGELOG["enc"]).write_text(
+            json.dumps(box, separators=(",", ":")), encoding="utf-8"
+        )
+        cfg = {
+            "board": "changelog",
+            "prompt": True,
+            "probe": CHANGELOG["enc"],
+            "map": [[CHANGELOG["match"], CHANGELOG["enc"]]],
+        }
+        chg_page.write_text(inject(chg_page.read_text(encoding="utf-8"), cfg), encoding="utf-8")
+        pending_delete.add(out / CHANGELOG["src"])
+        summary["files"].append(CHANGELOG["enc"])
 
     # 最后统一删掉发布副本里的明文数据（从 docs 读，避免被前一个看板提前删掉）
     for p in pending_delete:
