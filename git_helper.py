@@ -26,6 +26,28 @@ _detected_proxy = None
 _PROXY_ENV_KEYS = ("http_proxy", "https_proxy", "all_proxy")
 
 
+def _notify(title: str, message: str) -> None:
+    """失败告警：弹一条 macOS 系统通知。
+
+    定时任务跑在独立会话里，失败只写 stdout 等于没人知道，故关键失败必须
+    主动弹窗。非 macOS 或 osascript 不可用时静默跳过，不影响主流程。
+    """
+    if sys.platform != "darwin":
+        return
+
+    def esc(s: str) -> str:
+        return s.replace("\\", "\\\\").replace('"', '\\"')
+
+    try:
+        subprocess.run(
+            ["osascript", "-e",
+             f'display notification "{esc(message)}" with title "{esc(title)}"'],
+            timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        pass
+
+
 def _clean_proxy_env() -> dict:
     """返回一份**清除了全部代理变量**的环境副本
 
@@ -211,6 +233,7 @@ def git_push(cwd=None, retries: int = 6) -> bool:
         low = last.lower()
         if "fetch first" in low or "non-fast-forward" in low:
             print("  ❌ 推送被拒（远程有新提交）—— 需先 pull --rebase，不重试")
+            _notify("看板数据推送被拒", "远程有新提交，需先 pull --rebase；本次未更新 Pages。")
             return False
 
         tail = last.splitlines()[-1][:110] if last else "未知错误"
@@ -227,6 +250,11 @@ def git_push(cwd=None, retries: int = 6) -> bool:
             time.sleep(4)
 
     print(f"  ❌ push 失败（已重试 {retries} 次）")
+    _notify(
+        "看板数据推送失败",
+        f"重试 {retries} 次仍连不上 GitHub，本地领先 {ahead_count(cwd)} 个提交；"
+        "Pages 未更新，下次定时任务会自动重试。",
+    )
     return False
 
 
@@ -329,12 +357,14 @@ def publish_to_github(files, commit_msg, cwd=None):
         if behind > 0:
             print(f"  ⚠️ pull 失败或冲突且已落后 {behind} 个提交，跳过 push"
                   "（commit 已在本地，下次会重试）")
+            _notify("看板数据未能推送", f"pull 失败且落后远程 {behind} 个提交，commit 留在本地。")
             return False
         print("  ⚠️ pull 失败，但本地未落后 origin/main → 跳过 pull 直接推送")
     else:
         behind = behind_count(cwd)
         if behind > 0:
             print(f"  ⚠️ pull 后仍落后 {behind} 个提交，跳过 push（避免非快进）")
+            _notify("看板数据未能推送", f"pull 后仍落后远程 {behind} 个提交，需人工处理。")
             return False
 
     # 4. push
