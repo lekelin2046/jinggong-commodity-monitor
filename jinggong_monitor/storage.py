@@ -270,6 +270,69 @@ def sync_jinggong_from_excel(excel_path: Path) -> dict:
         conn.close()
 
 
+# ---------------------------------------------------------------- 其余板块 JSON → 库
+
+def sync_board_from_json(board: str, json_path, since: str | None = None) -> dict:
+    """把某板块的看板 JSON 增量对齐进库（只增改、**不删除**）。
+
+    看板 JSON 本身就是抓取脚本的最终产物，直接以它为源，不再另写一套解析。
+    since: 只同步 >= 该日期的数据（日常只需覆盖近段，含隆众回补）；
+           None 表示全量（首次建库用）。
+    """
+    import json as _json
+
+    doc = _json.loads(Path(json_path).read_text(encoding="utf-8"))
+    data = doc.get("data") or {}
+    if since:
+        data = {d: v for d, v in data.items() if d >= since}
+    if not data:
+        return {"added": 0, "updated": 0}
+
+    names = doc.get("display_names") or {}
+    units = doc.get("units") or {}
+    new = {(d, v): float(p) for d, items in data.items()
+           for v, p in (items or {}).items() if p is not None}
+
+    conn = connect()
+    try:
+        ensure_schema(conn)
+        with conn:
+            conn.executemany(
+                "INSERT INTO dim_variety(board,variety,display_name,unit,enabled)"
+                " VALUES(?,?,?,?,1)"
+                " ON CONFLICT(board,variety) DO UPDATE SET"
+                "   display_name=COALESCE(excluded.display_name, dim_variety.display_name),"
+                "   unit=COALESCE(excluded.unit, dim_variety.unit)",
+                [(board, v, names.get(v), units.get(v))
+                 for v in sorted({v for _, v in new})])
+
+        old = {}
+        sql = "SELECT trade_date, variety, price FROM fact_price WHERE board=?"
+        args = (board,)
+        if since:
+            sql += " AND trade_date>=?"
+            args = (board, since)
+        for d, v, p in conn.execute(sql, args):
+            old[(d, v)] = p
+
+        added = [k for k in new if k not in old]
+        updated = [k for k in new if k in old and abs(new[k] - old[k]) > 1e-9]
+
+        with conn:
+            conn.executemany(
+                "INSERT INTO fact_price(board,variety,trade_date,price,source)"
+                " VALUES(?,?,?,?,'json_sync')"
+                " ON CONFLICT(board,variety,trade_date) DO UPDATE SET"
+                "   price=excluded.price, source=excluded.source",
+                [(board, v, d, p) for (d, v), p in new.items()])
+            if added or updated:
+                _log(conn, board, "json_sync", "ok",
+                     f"+{len(added)} ~{len(updated)}")
+        return {"added": len(added), "updated": len(updated)}
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------- 读库 / 导出
 
 def get_data(board: str) -> dict:

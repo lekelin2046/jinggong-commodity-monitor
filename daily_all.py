@@ -454,6 +454,18 @@ def main() -> int:
         results.append((plate["name"], "ok" if plate_ok else "fail",
                         "完成" if plate_ok else "有步骤失败", plate_dur))
 
+        # 写库：精工由 daily_update_all 内部自行写库，其余板块以看板 JSON 为源增量入
+        if plate_ok and not args.dry_run and plate["key"] != "jinggong":
+            try:
+                from jinggong_monitor import storage
+                since = (datetime.date.today()
+                         - datetime.timedelta(days=90)).isoformat()
+                st = storage.sync_board_from_json(
+                    plate["key"], SCRIPT_DIR / plate["json"], since=since)
+                print(f"  → 写库 {st['added']} 增 / {st['updated']} 改")
+            except Exception as e:  # 库故障不得影响抓取与发布
+                print(f"  ⚠️ 写库失败（不影响抓取）：{type(e).__name__}: {e}")
+
     # ===== 收尾：隆众历史缺口回补（只填空、幂等，失败不阻断）=====
     backfill_note = ""
     if not args.dry_run and any(p["key"] == "plastic" for p in plates):
