@@ -458,8 +458,8 @@ def main() -> int:
         if plate_ok and not args.dry_run and plate["key"] != "jinggong":
             try:
                 from jinggong_monitor import storage
-                since = (datetime.date.today()
-                         - datetime.timedelta(days=90)).isoformat()
+                since = (date.today()
+                         - timedelta(days=90)).isoformat()
                 st = storage.sync_board_from_json(
                     plate["key"], SCRIPT_DIR / plate["json"], since=since)
                 print(f"  → 写库 {st['added']} 增 / {st['updated']} 改")
