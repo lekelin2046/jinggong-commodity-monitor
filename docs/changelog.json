@@ -30310,6 +30310,176 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "808756c44e386cb02a16a14158d97378d6e96136"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "A00_AL",
+      "old": null,
+      "new": 22910.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "CU",
+      "old": null,
+      "new": 98360.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SI_441",
+      "old": null,
+      "new": 10000.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SI_3303",
+      "old": null,
+      "new": 10500.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "MG",
+      "old": null,
+      "new": 17700.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "MN",
+      "old": null,
+      "new": 18700.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SI_331",
+      "old": null,
+      "new": 10300.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "Wenxi_MG",
+      "old": null,
+      "new": 16100.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "WTI",
+      "old": null,
+      "new": 87.15,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "IRON_ORE",
+      "old": null,
+      "new": 807.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "COKE",
+      "old": null,
+      "new": 1890.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SS_304",
+      "old": null,
+      "new": 14500.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SS_409",
+      "old": null,
+      "new": 7950.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SS_439",
+      "old": null,
+      "new": 9950.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "SS_441",
+      "old": null,
+      "new": 11150.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "NICKEL_IRON",
+      "old": null,
+      "new": 1053.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
+    },
+    {
+      "ts": "2026-12-02T15:09:36",
+      "date_row": "2026-12-02",
+      "code": "HIGH_CARBON_FECR",
+      "old": null,
+      "new": 7250.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "bca38f7df69ef2f15462b7fe4fe94acae16d5506"
     }
   ]
 }
