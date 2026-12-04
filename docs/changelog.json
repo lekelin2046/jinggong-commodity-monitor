@@ -30840,6 +30840,16 @@
       "source": "auto_cron",
       "editor": "中钨在线官方报价表",
       "commit": "efd274c632a007a7728bcb4e2a8f302be9aeab55"
+    },
+    {
+      "ts": "2026-12-04T09:02:19",
+      "date_row": "2026-12-03",
+      "code": "LME_AL",
+      "old": null,
+      "new": 2910.5,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "2d53fae00cdd057ecdd1d4bf15b865b8d3702dd4"
     }
   ]
 }
