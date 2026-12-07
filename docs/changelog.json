@@ -31330,6 +31330,56 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "f8e1fba2e49285c945dda57acd334b28b9f4e7e6"
+    },
+    {
+      "ts": "2026-12-07T17:04:39",
+      "date_row": "2026-12-07",
+      "code": "AM60B",
+      "old": null,
+      "new": 17550.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "81da1cfc6153cfdc14b2656b5732dab762cfb7d0"
+    },
+    {
+      "ts": "2026-12-07T17:04:39",
+      "date_row": "2026-12-07",
+      "code": "AZ91D",
+      "old": null,
+      "new": 17750.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "81da1cfc6153cfdc14b2656b5732dab762cfb7d0"
+    },
+    {
+      "ts": "2026-12-07T17:04:39",
+      "date_row": "2026-12-07",
+      "code": "WTI",
+      "old": 84.38,
+      "new": 84.8,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "81da1cfc6153cfdc14b2656b5732dab762cfb7d0"
+    },
+    {
+      "ts": "2026-12-07T17:04:39",
+      "date_row": "2026-12-07",
+      "code": "IRON_ORE",
+      "old": 810.0,
+      "new": 800.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "81da1cfc6153cfdc14b2656b5732dab762cfb7d0"
+    },
+    {
+      "ts": "2026-12-07T17:04:39",
+      "date_row": "2026-12-07",
+      "code": "ADC12_JAPAN_CIF",
+      "old": null,
+      "new": 2910.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "81da1cfc6153cfdc14b2656b5732dab762cfb7d0"
     }
   ]
 }
