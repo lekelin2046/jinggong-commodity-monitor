@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-07",
-  "total_days": 230,
+  "last_updated": "2026-12-08",
+  "total_days": 231,
   "varieties": [
     "ADC12",
     "A380",
@@ -4938,6 +4938,9 @@
       "HIGH_CARBON_FECR": 7250.0,
       "ADC12_JAPAN_CIF": 2910.0,
       "LME_AL": 2960.5
+    },
+    "2026-12-08": {
+      "LME_AL": 2949.0
     }
   }
 }
