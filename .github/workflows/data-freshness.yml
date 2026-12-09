@@ -1,0 +1,23 @@
+name: 数据新鲜度检查（当天有没有抓）
+
+on:
+  schedule:
+    # UTC 08:10 = 北京 16:10，周一至周五。抓取约 15:20 落库，留足余量。
+    - cron: "10 8 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查 docs/data.json 是否含今日日期
+        run: |
+          TODAY=$(TZ=Asia/Shanghai date +%F)
+          echo "检查日期：$TODAY"
+          if grep -q "\"$TODAY\"" docs/data.json; then
+            echo "✅ 已包含 $TODAY 的数据"
+          else
+            echo "::error::今日（$TODAY）无数据，可能因电脑休眠/关机导致定时任务未触发"
+            exit 1
+          fi

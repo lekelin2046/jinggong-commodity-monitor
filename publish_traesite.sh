@@ -53,7 +53,7 @@ notify() {
 }
 
 # ---------- 1. 补齐 Trae 运行时变量 ----------
-if [[ -z "${TRAE_PROJECT_ID:-}" && -f "$ENV_FILE" ]]; then
+if [[ ( -z "${TRAE_PROJECT_ID:-}" || -z "${TRAE_JWT_TOKEN_PATH:-}" ) && -f "$ENV_FILE" ]]; then
     # shellcheck disable=SC1090
     set -a; . "$ENV_FILE"; set +a
 fi
@@ -64,7 +64,7 @@ if [[ -f "$ENV_FILE" ]]; then
 fi
 
 if [[ -z "${TRAE_PROJECT_ID:-}" || -z "${TRAE_JWT_TOKEN_PATH:-}" ]]; then
-    log "跳过：未找到 TRAE_PROJECT_ID / TRAE_JWT_TOKEN_PATH（需 $ENV_FILE）"
+    log "跳过：未找到 TRAE_PROJECT_ID / TRAE_JWT_TOKEN_PATH（需 ${ENV_FILE}）"
     exit 2
 fi
 
