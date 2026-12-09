@@ -220,6 +220,16 @@ async def _fetch_page_text(ctx, page_url: str, page_name: Optional[str] = None,
                 logger.info(f"{page_name} 页价格表延迟渲染，轮询后已就绪")
                 return text
         logger.warning(f"{page_name} 页轮询 {max_poll} 次后仍未就绪（返回当前文本）")
+        # 留证：截图存盘，事后可直接判定页面当时是「登录页 / 加载中 / DOM 结构变更」
+        # （2026-12-09：15:00 那轮 SMM 全空但无日志无截图，只能靠推测根因）
+        try:
+            _SHOT_DIR.mkdir(parents=True, exist_ok=True)
+            ts = datetime.now().strftime("%H%M%S")
+            shot = _SHOT_DIR / f"smm_{page_name}_notready_{ts}.png"
+            await page.screenshot(path=str(shot), full_page=True)
+            logger.warning(f"{page_name} 页未就绪 → 截图留证 {shot}")
+        except Exception as e:  # noqa: BLE001  截图失败不影响返回文本
+            logger.warning(f"{page_name} 页截图失败：{e}")
         return text
     finally:
         await page.close()
@@ -277,6 +287,11 @@ async def _fetch_smm_raw(target_date: Optional[str] = None) -> dict:
                         logger.warning(f"重试抓 {page_name} 页失败: {e}")
                         texts[page_name] = ""
                 results = _parse_prices(texts)
+                if not results:
+                    # 重登录后仍空：把每页文本前缀打进日志，区分「登录页 / 空页 / 渲染慢」
+                    for pn, txt in texts.items():
+                        snippet = (txt or "")[:400].replace("\n", " ⏎ ")
+                        logger.warning(f"[重登录后仍空] {pn} 页文本前缀: {snippet}")
 
             return results
         finally:

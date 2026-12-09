@@ -43,9 +43,9 @@ import os
 import subprocess
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, TextIO, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -57,6 +57,58 @@ PY = sys.executable
 # 子进程环境：SMM 抓取需 Playwright，NODE_OPTIONS 残留会导致启动失败
 ENV = os.environ.copy()
 ENV.pop("NODE_OPTIONS", None)
+
+# --------------------------------------------------------------------------
+# 日志落盘（2026-12-09 加固）
+# --------------------------------------------------------------------------
+# 背景：15:00 由 Trae 定时任务直接调 `python daily_all.py`，stdout 只留在
+# Trae 会话里、不写文件；17:00 launchd 走 run.sh 也不带重定向。一旦某板块
+# 静默失败（如 SMM 时点性渲染慢），事后既无日志也无法定位根因（2026-12-09
+# 实测：只能靠截图反推）。此处把整轮 stdout/stderr + 每个子进程的完整输出
+# tee 到 logs/daily_all_{模式}_{日期}_{时分}.log，任何调用方式都有据可查。
+# 日志已在 .gitignore（logs/），不进仓库。
+_LOG_FILE: Optional[TextIO] = None
+
+
+class _Tee:
+    """把一份输出同时写到多个流（控制台 + 日志文件）。写失败不抛，避免阻断主流程。"""
+
+    def __init__(self, *streams: TextIO):
+        self._streams = streams
+
+    def write(self, data: str) -> int:
+        for s in self._streams:
+            try:
+                s.write(data)
+                s.flush()
+            except Exception:  # noqa: BLE001
+                pass
+        return len(data)
+
+    def flush(self) -> None:
+        for s in self._streams:
+            try:
+                s.flush()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def isatty(self) -> bool:
+        return False
+
+
+def _install_log_tee(mode: str) -> Path:
+    """把 sys.stdout/stderr tee 到本轮日志文件，返回日志路径。"""
+    global _LOG_FILE
+    logs_dir = SCRIPT_DIR / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%d_%H%M")
+    log_path = logs_dir / f"daily_all_{mode}_{ts}.log"
+    # errors=replace：子进程偶发输出非 utf-8 字节时不炸（经验：终端编码问题会截断日志）
+    _LOG_FILE = open(log_path, "w", encoding="utf-8", errors="replace")
+    sys.stdout = _Tee(sys.__stdout__, _LOG_FILE)  # type: ignore[assignment]
+    sys.stderr = _Tee(sys.__stderr__, _LOG_FILE)  # type: ignore[assignment]
+    return log_path
+
 
 # 单板块超时（秒）。实测各板块正常 1~5 分钟，LME 回填曾跑到 10 分钟，留足余量。
 STEP_TIMEOUT = 900
@@ -240,12 +292,33 @@ def _run_cmd(cmd: List[str], timeout: Optional[int] = None) -> Tuple[bool, float
     full = [PY, str(SCRIPT_DIR / cmd[0])] + list(cmd[1:])
     label = " ".join(cmd)
     t0 = time.time()
+
+    def _dump_subprocess_output(raw: str, rc_note: str) -> None:
+        """子进程完整输出落盘（控制台只看 tail，日志保留全文，便于事后定位）。"""
+        if _LOG_FILE is None:
+            return
+        try:
+            _LOG_FILE.write(
+                f"\n{'─' * 64}\n"
+                f"[子进程] {label}  {rc_note}\n"
+                f"{'─' * 64}\n"
+            )
+            _LOG_FILE.write(raw)
+            if raw and not raw.endswith("\n"):
+                _LOG_FILE.write("\n")
+            _LOG_FILE.flush()
+        except Exception:  # noqa: BLE001  日志写失败绝不影响抓取
+            pass
+
     try:
         r = subprocess.run(full, cwd=str(SCRIPT_DIR), env=ENV,
                            capture_output=True, text=True, timeout=limit)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as e:
         dur = time.time() - t0
-        print(f"  ❌ {label} 超时（>{limit}s），已终止")
+        partial = ((e.stdout or "") if isinstance(e.stdout, str) else "") + \
+                  ((e.stderr or "") if isinstance(e.stderr, str) else "")
+        _dump_subprocess_output(partial, f"超时（>{limit}s，已捕获 {len(partial)} 字符）")
+        print(f"  ❌ {label} 超时（>{limit}s），已终止（部分输出已落盘）")
         return False, dur, f"超时（>{limit}s）"
     except Exception as e:  # noqa: BLE001
         dur = time.time() - t0
@@ -254,6 +327,7 @@ def _run_cmd(cmd: List[str], timeout: Optional[int] = None) -> Tuple[bool, float
 
     dur = time.time() - t0
     out = (r.stdout or "") + (r.stderr or "")
+    _dump_subprocess_output(out, f"rc={r.returncode}, {dur:.1f}s")
     tail = [ln for ln in out.strip().splitlines() if ln.strip()][-6:]
     if r.returncode == 0:
         print(f"  ✓ {label} 完成（{dur:.0f}s）")
@@ -393,8 +467,12 @@ def main() -> int:
     mode = "补差" if args.check else "全量"
     today = date.today()
 
+    # 整轮日志落盘：stdout/stderr + 各子进程完整输出 → logs/daily_all_{模式}_{时分}.log
+    log_path = _install_log_tee(mode)
+
     print("=" * 72)
     print(f"五板块统一编排 · {mode}模式 · {today.isoformat()}")
+    print(f"日志落盘：{log_path}")
     print("=" * 72)
 
     # 非交易日直接退出（各板块脚本自身也有同样的守卫，这里提前拦住省时间）
