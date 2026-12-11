@@ -32160,6 +32160,26 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "3dc74e1226ff8c63f5ce3d2008e258041a46192a"
+    },
+    {
+      "ts": "2026-12-11T17:27:46",
+      "date_row": "2026-12-11",
+      "code": "WTI",
+      "old": 79.17,
+      "new": 77.88,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "d8701c442b64d008944dd2ab95df0046792f630c"
+    },
+    {
+      "ts": "2026-12-11T17:27:46",
+      "date_row": "2026-12-11",
+      "code": "IRON_ORE",
+      "old": 803.0,
+      "new": 800.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "d8701c442b64d008944dd2ab95df0046792f630c"
     }
   ]
 }
