@@ -32190,6 +32190,96 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "3039dd1f8219dfbd285d7f6e9f48885618f1e26f"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "A00_AL",
+      "old": null,
+      "new": 19840.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "CU",
+      "old": null,
+      "new": 95150.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "SI_441",
+      "old": null,
+      "new": 9900.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "SI_3303",
+      "old": null,
+      "new": 10500.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "MG",
+      "old": null,
+      "new": 17600.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "MN",
+      "old": null,
+      "new": 18400.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "SI_331",
+      "old": null,
+      "new": 10200.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
+    },
+    {
+      "ts": "2026-12-14T15:01:29",
+      "date_row": "2026-12-14",
+      "code": "WTI",
+      "old": null,
+      "new": 77.98,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "e59bf60b1e88786bb0482264d3ec28348518b447"
     }
   ]
 }
