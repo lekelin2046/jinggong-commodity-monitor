@@ -32380,6 +32380,86 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "04b5d2698e3462bbe1f4a6b72fede907a2dd7735"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "ADC12",
+      "old": null,
+      "new": 21500.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "A380",
+      "old": null,
+      "new": 23400.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "AlSi9Cu3",
+      "old": null,
+      "new": 22400.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "A356",
+      "old": null,
+      "new": 20350.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "AM60B",
+      "old": null,
+      "new": 17750.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "AZ91D",
+      "old": null,
+      "new": 17950.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "WTI",
+      "old": 77.68,
+      "new": 77.83,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
+    },
+    {
+      "ts": "2026-12-14T16:17:27",
+      "date_row": "2026-12-14",
+      "code": "ADC12_JAPAN_CIF",
+      "old": null,
+      "new": 2810.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "3a74e113cbc9934493c519366dd33dd5051457d3"
     }
   ]
 }
