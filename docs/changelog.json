@@ -32930,6 +32930,96 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "b373e9d46472fd392c54610e585582a5c61e3cb2"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "ADC12",
+      "old": null,
+      "new": 21400.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "A380",
+      "old": null,
+      "new": 23300.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "AlSi9Cu3",
+      "old": null,
+      "new": 22300.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "A356",
+      "old": null,
+      "new": 20350.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "AM60B",
+      "old": null,
+      "new": 17800.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "AZ91D",
+      "old": null,
+      "new": 18000.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "WTI",
+      "old": 76.04,
+      "new": 76.01,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "IRON_ORE",
+      "old": 799.0,
+      "new": 800.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:08:13",
+      "date_row": "2026-12-16",
+      "code": "ADC12_JAPAN_CIF",
+      "old": null,
+      "new": 2800.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
     }
   ]
 }
