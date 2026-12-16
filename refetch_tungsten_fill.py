@@ -56,6 +56,10 @@ def fetch_image(day: datetime.date) -> Path | None:
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     dst = EVIDENCE_DIR / f"tungsten-price-{day.strftime('%Y%m%d')}-en.jpg"
+    # 本地已有存证图则优先使用（支持源站晚发：图可能落在相邻日期 URL 上，人工转存后补图）
+    if dst.exists() and dst.stat().st_size > 5000:
+        print(f"  ✓ 使用本地存证图 {dst.name}（{dst.stat().st_size} 字节），跳过下载")
+        return dst
     url = img_url(day)
     try:
         r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 Chrome/131.0"})
