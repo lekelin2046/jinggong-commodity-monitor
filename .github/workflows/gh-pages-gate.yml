@@ -2,7 +2,9 @@ name: GitHub Pages 加密发布（访问门禁）
 
 # 把 main/docs 的明文看板构建为加密版（data.json → data.enc + 页面注入解锁门禁），
 # 推到 gh-pages 分支供 GitHub Pages 发布。明文仅留在 main/docs 供抓取写入与本地开发。
-# 令牌与 Traesite 发布通用（见 ~/.trae-deploy.env 及 tools/traesite_gate.py）。
+# 重要：Pages 令牌（GH_PAGES_TOKEN_*）与 Traesite 发布令牌（~/.trae-deploy.env 的 TRAE_TOKEN_*）
+# 是两套独立的密钥，互不通用。gate 脚本固定读环境变量 TRAE_TOKEN_*，故在此把 Pages 专用
+# secret 映射注入成同名环境变量，确保与 Traesite 彻底隔离。
 
 on:
   push:
@@ -35,11 +37,13 @@ jobs:
 
       - name: 构建加密站点
         env:
-          TRAE_TOKEN_JINGGONG: ${{ secrets.TRAE_TOKEN_JINGGONG }}
-          TRAE_TOKEN_MAND: ${{ secrets.TRAE_TOKEN_MAND }}
-          TRAE_TOKEN_FINEST: ${{ secrets.TRAE_TOKEN_FINEST }}
-          TRAE_TOKEN_PLASTIC: ${{ secrets.TRAE_TOKEN_PLASTIC }}
-          TRAE_TOKEN_RUBBER: ${{ secrets.TRAE_TOKEN_RUBBER }}
+          # 环境变量名固定为 TRAE_TOKEN_*（gate 脚本要求），但值取自 Pages 专用 secret，
+          # 与 Traesite 本地发布所用的 TRAE_TOKEN_* 完全独立、互不通用。
+          TRAE_TOKEN_JINGGONG: ${{ secrets.GH_PAGES_TOKEN_JINGGONG }}
+          TRAE_TOKEN_MAND: ${{ secrets.GH_PAGES_TOKEN_MAND }}
+          TRAE_TOKEN_FINEST: ${{ secrets.GH_PAGES_TOKEN_FINEST }}
+          TRAE_TOKEN_PLASTIC: ${{ secrets.GH_PAGES_TOKEN_PLASTIC }}
+          TRAE_TOKEN_RUBBER: ${{ secrets.GH_PAGES_TOKEN_RUBBER }}
         run: |
           export TRAE_GATE_ENABLED=1
           export TRAE_GATE_BOARDS="jinggong,mand,finest,plastic,rubber"
