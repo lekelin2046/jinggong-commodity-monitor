@@ -1,0 +1,62 @@
+name: GitHub Pages 加密发布（访问门禁）
+
+# 把 main/docs 的明文看板构建为加密版（data.json → data.enc + 页面注入解锁门禁），
+# 推到 gh-pages 分支供 GitHub Pages 发布。明文仅留在 main/docs 供抓取写入与本地开发。
+# 令牌与 Traesite 发布通用（见 ~/.trae-deploy.env 及 tools/traesite_gate.py）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'tools/traesite_gate.py'
+      - '.github/workflows/gh-pages-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages-gate
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install --quiet cryptography
+
+      - name: 构建加密站点
+        env:
+          TRAE_TOKEN_JINGGONG: ${{ secrets.TRAE_TOKEN_JINGGONG }}
+          TRAE_TOKEN_MAND: ${{ secrets.TRAE_TOKEN_MAND }}
+          TRAE_TOKEN_FINEST: ${{ secrets.TRAE_TOKEN_FINEST }}
+          TRAE_TOKEN_PLASTIC: ${{ secrets.TRAE_TOKEN_PLASTIC }}
+          TRAE_TOKEN_RUBBER: ${{ secrets.TRAE_TOKEN_RUBBER }}
+        run: |
+          export TRAE_GATE_ENABLED=1
+          export TRAE_GATE_BOARDS="jinggong,mand,finest,plastic,rubber"
+          python tools/traesite_gate.py --docs docs --out /tmp/site --boards "$TRAE_GATE_BOARDS"
+          echo "--- 产物校验：明文 json 应为空 ---"
+          found=$(find /tmp/site -name '*.json' | wc -l | tr -d ' ')
+          echo "明文 json 数量: $found"
+          test "$found" -eq 0 || { echo "::error::仍存在明文 json，已阻止发布"; exit 1; }
+          echo "--- 密文 enc 文件 ---"
+          find /tmp/site -name '*.enc'
+
+      - name: 部署到 gh-pages 分支
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: /tmp/site
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
