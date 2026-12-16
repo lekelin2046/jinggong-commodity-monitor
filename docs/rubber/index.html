@@ -264,6 +264,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
       <h3 class="mt-title"><span class="mt-bar"></span>多指标价格曲线对比</h3>
       <div class="mt-head-right">
         <label class="mt-spanwrap"><input type="checkbox" id="mtSpanGaps" onchange="renderSingleTrend()">消除曲线断点</label>
+        <button type="button" class="mt-dl" onclick="exportTrendData()">&#11015; 导出数据</button>
         <button type="button" class="mt-dl" onclick="downloadTrendChart()">&#11015; 曲线下载</button>
       </div>
     </div>
@@ -544,16 +545,10 @@ function trendBucket(dateStr) {
 }
 
 // 多指标价格曲线对比：所选指标各一条线，按聚合口径取区间均价
-function renderSingleTrend() {
-  const canvas = document.getElementById("singleTrendChart");
-  if (!canvas) return;
-  const metaEl = document.getElementById("singleTrendMeta");
+// 聚合计算抽为 computeTrendBuckets，供 renderSingleTrend（画图）与 exportTrendData（导出）共用，杜绝口径漂移
+function computeTrendBuckets() {
   if (!trendStart || !trendEnd) initTrendRange();
-  syncTrendInputs();
-
   const codes = Array.from(MS_STATE.msTrend || []);
-  const spanGaps = !!(document.getElementById("mtSpanGaps") || {}).checked;
-
   // 只保留「所选指标至少一个当日有值」的日期（2026-10-21 改）：
   // 周末 / 节假日 / 整行为空的日期不再占位，曲线不再在休市处断线。
   const ds = allDataDates().filter(k => {
@@ -572,6 +567,16 @@ function renderSingleTrend() {
       if (v != null && v !== "") { bk.sum[c] = (bk.sum[c] || 0) + Number(v); bk.n[c] = (bk.n[c] || 0) + 1; }
     });
   });
+  return { codes, order, buckets };
+}
+
+function renderSingleTrend() {
+  const canvas = document.getElementById("singleTrendChart");
+  if (!canvas) return;
+  const metaEl = document.getElementById("singleTrendMeta");
+  const spanGaps = !!(document.getElementById("mtSpanGaps") || {}).checked;
+  const { codes, order, buckets } = computeTrendBuckets();
+  syncTrendInputs();
 
   const labels = order.map(k => buckets.get(k).label);
   const datasets = codes.map(c => {
@@ -647,6 +652,28 @@ function downloadTrendChart() {
                (trendStart || "") + "_" + (trendEnd || "") + ".png";
   a.href = tmp.toDataURL("image/png");
   a.click();
+}
+
+// 导出曲线对比数据（CSV）：与当前图表同源——所选品种 + 日期范围 + 当前粒度聚合
+function exportTrendData() {
+  const { codes, order, buckets } = computeTrendBuckets();
+  if (!codes.length) { alert("请先在「选择指标」里勾选要导出的品种"); return; }
+  if (!order.length) { alert("所选日期范围内暂无数据"); return; }
+  const aggLabel = TREND_AGG_LABEL[trendAgg] || "";
+  // 列头用桶键（日=2026-01-05、季=2026-Q1 等），明确且可排序；首列为「周期」
+  let csv = "\uFEFF周期," + codes.map(c => {
+    const name = VARIETY_NAMES[c] || c;
+    const unit = VARIETY_UNITS[c] || DEFAULT_UNIT;
+    return name + "(" + unit + ")";
+  }).join(",") + "\n";
+  order.forEach(k => {
+    const b = buckets.get(k);
+    const vals = codes.map(c => (b.n[c] ? +(b.sum[c] / b.n[c]).toFixed(2) : ""));
+    csv += k + "," + vals.join(",") + "\n";
+  });
+  const fname = EXPORT_BASENAME + "_曲线数据_" + aggLabel + "价格_" +
+                (trendStart || "") + "_" + (trendEnd || "") + ".csv";
+  _download(csv, fname, "text/csv;charset=utf-8");
 }
 
 // 从明细表点品种名联动：把该指标设为唯一选中项
