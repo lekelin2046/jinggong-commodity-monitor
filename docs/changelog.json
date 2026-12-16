@@ -33020,6 +33020,16 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "f00de045cc55c27a49379828114d93bbf63a9e3b"
+    },
+    {
+      "ts": "2026-12-16T17:21:08",
+      "date_row": "2026-12-16",
+      "code": "WTI",
+      "old": 76.01,
+      "new": 76.1,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "4ad260d121cd7beb77cfd3f1dcbf6de7da52d70a"
     }
   ]
 }
