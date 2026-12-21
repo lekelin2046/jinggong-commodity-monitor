@@ -33650,6 +33650,96 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "187eca9790c08efaea54c6cf954863f6cffc6eab"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "ADC12",
+      "old": null,
+      "new": 21300.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "A380",
+      "old": null,
+      "new": 23200.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "AlSi9Cu3",
+      "old": null,
+      "new": 22200.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "A356",
+      "old": null,
+      "new": 20350.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "Wenxi_MG",
+      "old": 16225.0,
+      "new": 16200.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "AM60B",
+      "old": null,
+      "new": 17850.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "AZ91D",
+      "old": null,
+      "new": 18050.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "WTI",
+      "old": 80.44,
+      "new": 80.47,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
+    },
+    {
+      "ts": "2026-12-21T15:24:12",
+      "date_row": "2026-12-21",
+      "code": "ADC12_JAPAN_CIF",
+      "old": null,
+      "new": 2770.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "b27c6759f7f868663d9b1dac39ed2e21c2d1418a"
     }
   ]
 }
