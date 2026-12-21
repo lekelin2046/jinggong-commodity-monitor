@@ -33750,6 +33750,56 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "8a836aad2a38ab3ecbcde9714b34ce6d2ecf41ea"
+    },
+    {
+      "ts": "2026-12-21T19:19:38",
+      "date_row": "2026-11-05",
+      "code": "W",
+      "old": null,
+      "new": 840.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "58188878c50efe9aea0f0ecc723180c395bb51c4"
+    },
+    {
+      "ts": "2026-12-21T19:19:44",
+      "date_row": "2026-11-13",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "58188878c50efe9aea0f0ecc723180c395bb51c4"
+    },
+    {
+      "ts": "2026-12-21T19:19:52",
+      "date_row": "2026-12-16",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "58188878c50efe9aea0f0ecc723180c395bb51c4"
+    },
+    {
+      "ts": "2026-12-21T19:19:59",
+      "date_row": "2026-12-17",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "58188878c50efe9aea0f0ecc723180c395bb51c4"
+    },
+    {
+      "ts": "2026-12-21T19:20:06",
+      "date_row": "2026-12-18",
+      "code": "W",
+      "old": null,
+      "new": 850.0,
+      "source": "auto_cron",
+      "editor": "中钨在线官方报价表",
+      "commit": "58188878c50efe9aea0f0ecc723180c395bb51c4"
     }
   ]
 }
