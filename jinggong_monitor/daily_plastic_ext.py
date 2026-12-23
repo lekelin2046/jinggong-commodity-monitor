@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-daily_plastic_ext.py — 塑料/橡塑看板「扩品类」每日增量更新（21 项）
+daily_plastic_ext.py — 塑料/橡塑看板「扩品类」每日增量更新（23 项）
 
 与 daily_plastic.py 的分工
 ------------------------------------------------------------------
   daily_plastic.py      → 13 个塑料牌号（源：中塑在线 intl.21cp.com）
-  daily_plastic_ext.py  → 21 个新品类（源：SMM / 百川盈孚 / 隆众资讯）  ← 本脚本
+  daily_plastic_ext.py  → 23 个新品类（源：SMM / 百川盈孚 / 隆众资讯）  ← 本脚本
 
 两者写同一个 docs/plastic/data.json，均为**按日期 merge**、幂等。
 ⚠️ 两个脚本不可同时运行（同一文件会互相覆盖）——定时任务须错开。
 
-本脚本负责的 21 项（key 即 data.json 中的品种键）
+本脚本负责的 23 项（key 即 data.json 中的品种键）
 ------------------------------------------------------------------
-  铝(4)      AL_A00 / AL_A380 / AL_ZLD104 / AL_ALSI9CU3        ← SMM
+  铝(6)      AL_A00 / AL_A380 / AL_ZLD104 / AL_ALSI9CU3 / AL_ALSI10MNMG / AL_ADC12_AH  ← SMM
   化工(2)    C2_ETHYLENE / C3_PROPYLENE                        ← 隆众
   三元乙丙(4) EPDM_6950C / EPDM_3110M / EPDM_13561C / EPDM_3092PM ← 隆众
   炭黑原料(1) CB_COALTAR                                        ← 百川盈孚
@@ -78,6 +78,8 @@ NEW_VARIETIES: dict[str, dict[str, str]] = {
     "AL_A380":      {"name": "A380铝合金",      "unit": "元/吨", "source": "SMM 上海有色", "cat": "铝"},
     "AL_ZLD104":    {"name": "ZLD104铝合金",    "unit": "元/吨", "source": "SMM 上海有色", "cat": "铝"},
     "AL_ALSI9CU3":  {"name": "AlSi9Cu3铝合金",  "unit": "元/吨", "source": "SMM 上海有色", "cat": "铝"},
+    "AL_ALSI10MNMG": {"name": "AISi10MnMg铝合金", "unit": "元/吨", "source": "SMM 上海有色", "cat": "铝"},
+    "AL_ADC12_AH":   {"name": "ADC12（安徽）",    "unit": "元/吨", "source": "SMM 上海有色", "cat": "铝"},
     # ---- 化工（隆众）----
     "C2_ETHYLENE":  {"name": "乙烯",           "unit": "元/吨", "source": "隆众资讯", "cat": "化工"},
     "C3_PROPYLENE": {"name": "丙烯",           "unit": "元/吨", "source": "隆众资讯", "cat": "化工"},
@@ -105,7 +107,8 @@ NEW_VARIETIES: dict[str, dict[str, str]] = {
 
 # SMM 品种名 → data.json 键
 SMM_KEY_MAP = {"A00": "AL_A00", "A380": "AL_A380",
-               "ZLD104": "AL_ZLD104", "AlSi9Cu3": "AL_ALSI9CU3"}
+               "ZLD104": "AL_ZLD104", "AlSi9Cu3": "AL_ALSI9CU3",
+               "AlSi10MnMg": "AL_ALSI10MNMG", "ADC12_AH": "AL_ADC12_AH"}
 
 # 隆众 VARIETY_MAP 键 → data.json 键
 LZ_KEY_MAP = {
@@ -123,7 +126,7 @@ LZ_KEY_MAP = {
 
 # ---------------------------------------------------------------------------
 def fetch_smm_aluminum() -> dict[str, float]:
-    """SMM 铝 4 品种（复用 fetcher_smm 的 cookies + SSR 解析）"""
+    """SMM 铝 6 品种（复用 fetcher_smm 的 cookies + SSR 解析）"""
     from jinggong_monitor.fetcher_smm import _fetch_smm_raw, SMM_VARIETIES
     try:
         raw = asyncio.run(_fetch_smm_raw())
@@ -168,10 +171,10 @@ def fetch_lz() -> dict[str, tuple[str, float]]:
 
 # ---------------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser(description="塑料看板扩品类每日更新（21 项）")
+    ap = argparse.ArgumentParser(description="塑料看板扩品类每日更新（23 项）")
     ap.add_argument("--dry-run", action="store_true", help="只抓取不写文件")
     ap.add_argument("--refresh", action="store_true",
-                    help="覆盖本脚本 20 项的已有值（口径调整后重算用；不影响 13 个塑料牌号）")
+                    help="覆盖本脚本 22 项的已有值（口径调整后重算用；不影响 13 个塑料牌号）")
     ap.add_argument("--only", default="smm,bai,lz", help="只跑指定源，逗号分隔")
     args = ap.parse_args()
     sources = {s.strip() for s in args.only.split(",") if s.strip()}
@@ -195,7 +198,7 @@ def main():
 
     # ---- 1. SMM 铝 ----
     if "smm" in sources:
-        print("\n[1] SMM 上海有色 · 铝 4 品种")
+        print("\n[1] SMM 上海有色 · 铝 6 品种")
         smm = fetch_smm_aluminum()
         for dk, v in smm.items():
             got[dk] = (today_d.isoformat(), v)
@@ -286,7 +289,7 @@ def main():
         from jinggong_monitor.bridge_jinggong import sync as bridge_sync
         bridge_sync(history=False)
     except Exception as e:                                    # noqa: BLE001
-        logger.error("精工接续失败（不影响本页其余 20 项）：%s: %s",
+        logger.error("精工接续失败（不影响本页其余 22 项）：%s: %s",
                      type(e).__name__, e)
 
     # ---- 与前一交易日对比 ----

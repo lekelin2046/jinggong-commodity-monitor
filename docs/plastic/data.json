@@ -38,7 +38,9 @@
   "ACC_M",
   "ACC_TMTD",
   "OIL_WTI",
-  "EPDM_3092PM"
+  "EPDM_3092PM",
+  "AL_ALSI10MNMG",
+  "AL_ADC12_AH"
  ],
  "display_names": {
   "PC2405": "科思创PC2405",
@@ -75,7 +77,9 @@
   "ACC_M": "促进剂 M",
   "ACC_TMTD": "促进剂 TMTD",
   "OIL_WTI": "WTI 原油",
-  "EPDM_3092PM": "三元乙丙 3092PM"
+  "EPDM_3092PM": "三元乙丙 3092PM",
+  "AL_ALSI10MNMG": "AISi10MnMg铝合金",
+  "AL_ADC12_AH": "ADC12（安徽）"
  },
  "meta": {
   "PC2405": {
@@ -240,6 +244,16 @@
    "name": "三元乙丙 3092PM",
    "source": "隆众资讯",
    "cat": "三元乙丙"
+  },
+  "AL_ALSI10MNMG": {
+   "name": "AISi10MnMg铝合金",
+   "source": "SMM 上海有色",
+   "cat": "铝"
+  },
+  "AL_ADC12_AH": {
+   "name": "ADC12（安徽）",
+   "source": "SMM 上海有色",
+   "cat": "铝"
   }
  },
  "data": {
@@ -37891,7 +37905,9 @@
    "NR_RSS3": 24800.0,
    "NR_SCRWF": 19750.0,
    "SBR1712": 14700.0,
-   "OIL_WTI": 83.38
+   "OIL_WTI": 83.38,
+   "AL_ALSI10MNMG": 20550.0,
+   "AL_ADC12_AH": 20300.0
   }
  }
 }
