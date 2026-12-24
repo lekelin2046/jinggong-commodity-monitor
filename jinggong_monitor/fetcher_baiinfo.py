@@ -69,7 +69,21 @@ def fetch_page(url: str, timeout: int = 30) -> Optional[str]:
             raw = r.read().decode("utf-8", "ignore")
         return _strip_tags(raw)
     except (urllib.error.URLError, OSError) as e:
-        logger.warning("百川抓取失败 %s: %s", url, e)
+        # 2026-12-24 实测：百川对 Python urllib 的 TLS 握手直接 EOF
+        # （curl 同一 URL/UA 正常 200）。fallback 到系统 curl，避免整项留空。
+        logger.warning("百川 urllib 抓取失败 %s: %s，改用 curl 兜底", url, e)
+        try:
+            import subprocess
+            out = subprocess.run(
+                ["curl", "-sS", "-m", str(timeout), "-A", UA,
+                 "-H", "Accept-Language: zh-CN,zh;q=0.9", url],
+                capture_output=True, text=True, timeout=timeout + 5)
+            if out.returncode == 0 and out.stdout:
+                logger.info("百川 curl 兜底成功 %s (%d 字节)", url, len(out.stdout))
+                return _strip_tags(out.stdout)
+            logger.warning("百川 curl 兜底也失败 rc=%s: %s", out.returncode, out.stderr[-200:])
+        except Exception as e2:
+            logger.warning("百川 curl 兜底异常: %s", e2)
         return None
 
 
