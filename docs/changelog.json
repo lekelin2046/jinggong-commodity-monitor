@@ -34860,6 +34860,96 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "8a32b6f6ec44f9bcfd6e1b1da0eec05e24088d8c"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "A00_AL",
+      "old": null,
+      "new": 18510.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "CU",
+      "old": null,
+      "new": 101500.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "SI_441",
+      "old": null,
+      "new": 10000.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "SI_3303",
+      "old": null,
+      "new": 10600.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "MG",
+      "old": null,
+      "new": 17600.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "MN",
+      "old": null,
+      "new": 18700.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "SI_331",
+      "old": null,
+      "new": 10400.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "W",
+      "old": null,
+      "new": 810.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
+    },
+    {
+      "ts": "2026-12-28T15:01:35",
+      "date_row": "2026-12-28",
+      "code": "WTI",
+      "old": null,
+      "new": 81.13,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "f86466df2bb6eff454a99ba7079cde5c1df992f7"
     }
   ]
 }
