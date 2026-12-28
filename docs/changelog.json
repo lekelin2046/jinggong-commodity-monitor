@@ -35140,6 +35140,105 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "c311c2f83acb1679605f19dcd60acde14ca40785"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "ADC12",
+      "old": null,
+      "new": 21400,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "A380",
+      "old": null,
+      "new": 23300,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "AlSi9Cu3",
+      "old": null,
+      "new": 22300,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "A356",
+      "old": null,
+      "new": 20400,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "Wenxi_MG",
+      "old": null,
+      "new": 16150,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志（闻喜镁锭备用报价）"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "AM60B",
+      "old": null,
+      "new": 17800,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "AZ91D",
+      "old": null,
+      "new": 18000,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:53:57",
+      "date_row": "2026-12-17",
+      "code": "ADC12_JAPAN_CIF",
+      "old": null,
+      "new": 2800,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "12月17日上海有色网抓取日志"
+    },
+    {
+      "ts": "2026-12-28T18:57:47",
+      "date_row": "2026-12-17",
+      "code": "LME_AL",
+      "old": null,
+      "new": 2872.5,
+      "source": "manual_xlsx",
+      "editor": "manual_fix",
+      "commit": "7ddc03608dede3d6861938e371aa132b56d39004",
+      "note": "世铝网 LME 铝现货卖价 https://market.cnal.com/lme/2026/12-18/1797553801673993.shtml"
     }
   ]
 }
