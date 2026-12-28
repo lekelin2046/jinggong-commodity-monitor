@@ -66,14 +66,17 @@ def main():
         pid = resolve_pid(keyword, brand_kw, prefer)
         if not pid:
             print(f"  {name:16s} ✗ 未找到 pid")
+            print(f"GAP {key}")
             continue
         r = safe_get(DETAIL_URL.format(pid=pid))
         if not r:
             print(f"  {name:16s} ✗ 抓取失败（留空）")
+            print(f"GAP {key}")
             continue
         rows = _parse_price_rows(r.text)
         if not rows:
             print(f"  {name:16s} ✗ 无价格数据（留空）")
+            print(f"GAP {key}")
             continue
         d, p = rows[0]
         today[key] = (d, p)

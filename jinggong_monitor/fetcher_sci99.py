@@ -445,4 +445,6 @@ async def fetch_sci99_mand_async(targets=None, wait_ms: int = 3000,
 
 def fetch_sci99_mand_sync(targets=None) -> Dict[str, dict]:
     """同步包装，供 mand_update.py 调用"""
-    return asyncio.run(fetch_sci99_mand_async(targets=targets))
+    from jinggong_monitor.quote_pool import sci99
+    return sci99(lambda targets: asyncio.run(fetch_sci99_mand_async(targets=targets)),
+                 targets or SCI99_MAND_TARGETS)

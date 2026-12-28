@@ -9511,6 +9511,18 @@
   "PRND": "镨钕混合金属",
   "TB": "金属铽 99.9%"
  },
+ "gap_status": {
+  "2026-12-17": {
+   "DYFE": "failed",
+   "PRND": "failed",
+   "TB": "failed"
+  },
+  "2026-12-28": {
+   "DYFE": "login",
+   "PRND": "login",
+   "TB": "login"
+  }
+ },
  "last_updated": "2026-12-28",
  "meta": {
   "AG": {

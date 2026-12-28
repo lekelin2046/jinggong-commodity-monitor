@@ -4,6 +4,7 @@
 <meta charset="UTF-8" data-page-node-id="7mgjqNTVDFEWdyjzqgS65Q">
 <meta name="viewport" content="width=device-width,initial-scale=1" data-page-node-id="S2qovWx7lY0d4keudqbqAH">
 <title>蜂巢汽车大宗原材料价格看板</title>
+<script src="../quote-status.js"></script>
 <script src="../vendor/chart.umd.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -584,7 +585,7 @@ function renderTable(year, month) {
           sum += v; cnt++;
           html += '<td' + (isToday ? ' class="today-col"' : '') + '>' + (Number.isInteger(v) ? v : v.toFixed(2)) + '</td>';
         } else {
-          html += '<td' + (isToday ? ' class="today-col no-data"' : ' class="no-data"') + '>-</td>';
+          html += '<td' + (isToday ? ' class="today-col no-data"' : ' class="no-data"') + '>' + (window.QuoteStatus?.cell(ds, code, todayStr) || '-') + '</td>';
         }
       });
       const avg = cnt > 0 ? Math.round(sum/cnt * 100) / 100 : null;
@@ -993,6 +994,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     const json = await resp.json();
     ALL_DATA = json.data;
+    window.QuoteStatus?.load(json);
     // 更新最后更新时间
     const updateTime = document.getElementById("updatedTime");
     if (json.last_updated) {

@@ -250,7 +250,7 @@ async def _fetch_page_text(ctx, page_url: str, page_name: Optional[str] = None,
         await page.close()
 
 
-async def _fetch_smm_raw(target_date: Optional[str] = None) -> dict:
+async def _fetch_smm_raw(target_date: Optional[str] = None, *, keys=None) -> dict:
     """抓取 SMM 全部品种价格
 
     流程：
@@ -258,6 +258,27 @@ async def _fetch_smm_raw(target_date: Optional[str] = None) -> dict:
     2. 访问铝页 + 镁页，正则提取价格
     3. 若价格提取失败（cookies 过期），重新登录后重试一次
     """
+    from jinggong_monitor import quote_pool
+    wanted = set(SMM_VARIETIES if keys is None else keys)
+    day = datetime.now().date().isoformat()
+    share = target_date is None and quote_pool.path("smm") is not None
+    cache = quote_pool.read("smm") if share else {}
+    results = {k: cache[k] for k in wanted if k in cache}
+    if results:
+        print(f"[同轮复用 SMM {len(results)}]", end=" ")
+    if wanted == results.keys():
+        return results
+    try:
+        return await _read_channels(wanted, results, share, day)
+    except (Exception, asyncio.CancelledError):
+        if not results:
+            raise
+        logger.warning("频道访问未完成，保留已验证的 %s 个报价", len(results))
+        return results
+
+
+async def _read_channels(wanted, results, share, day):
+    from jinggong_monitor import quote_pool
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True, args=["--no-sandbox"])
         try:
@@ -270,50 +291,39 @@ async def _fetch_smm_raw(target_date: Optional[str] = None) -> dict:
             else:
                 logger.info("无 cookies 文件，需登录")
 
-            # 抓两个页面
-            texts = {}
-            for page_name, url in SMM_PAGES.items():
-                try:
-                    texts[page_name] = await _fetch_page_text(ctx, url, page_name)
-                except Exception as e:
-                    logger.warning(f"抓 {page_name} 页失败: {e}")
-                    texts[page_name] = ""
+            # 仅访问所需频道。黄金由独立解析器处理。板块之间仍串行。
+            pages = {SMM_VARIETIES[k]["page"] for k in wanted - results.keys()}
+            initial_count = len(results)
 
-            # 解析价格
-            results = _parse_prices(texts)
-
-            # aluminum 页关键铝合金品种（ADC12/A380/A356/AlSi9Cu3）偶发 SSR 渲染慢，
-            # 若缺失则对 aluminum 页单独重试一次（更长等待），避免整日留空
-            alum_keys = {"ADC12", "A380", "A356", "AlSi9Cu3", "A360"}
-            if not alum_keys.issubset(results.keys()) and texts.get("aluminum"):
-                logger.warning("铝合金关键品种缺失，重试 aluminum 页(更长等待)...")
-                texts["aluminum"] = await _fetch_page_text(ctx, SMM_PAGES["aluminum"], "aluminum", wait_ms=12000)
-                results.update(_parse_prices({"aluminum": texts["aluminum"]}))
-
-            # 若一个都没拿到，可能 cookies 过期，重新登录
-            if not results:
-                logger.warning("未提取到任何价格，cookies 可能过期，重新登录")
-                await _login_and_save_cookies(ctx)
-                # 重新抓
-                for page_name, url in SMM_PAGES.items():
+            async def read_pages(selected):
+                for name, url in SMM_PAGES.items():
+                    if name not in selected:
+                        continue
                     try:
-                        texts[page_name] = await _fetch_page_text(ctx, url, page_name)
-                    except Exception as e:
-                        logger.warning(f"重试抓 {page_name} 页失败: {e}")
-                        texts[page_name] = ""
-                results = _parse_prices(texts)
-                if not results:
-                    # 重登录后仍空：把每页文本前缀打进日志，区分「登录页 / 空页 / 渲染慢」
-                    for pn, txt in texts.items():
-                        snippet = (txt or "")[:400].replace("\n", " ⏎ ")
-                        logger.warning(f"[重登录后仍空] {pn} 页文本前缀: {snippet}")
+                        body = await _fetch_page_text(ctx, url, name)
+                        parsed = _parse_prices({name: body}, expected_day=day)
+                        if share:
+                            quote_pool.save("smm", parsed, day)
+                        for key, value in parsed.items():
+                            if key in wanted:
+                                results.setdefault(key, value)
+                    except Exception as exc:
+                        logger.warning("抓 %s 页失败: %s", name, exc)
 
+            await read_pages(pages)
+            if wanted and len(results) == initial_count:
+                logger.warning("全部频道为空，尝试重新登录")
+                await _login_and_save_cookies(ctx)
+            missed = {SMM_VARIETIES[k]["page"] for k in wanted - results.keys()}
+            if missed:
+                logger.info("仅重试缺价频道 %s", sorted(missed))
+                await read_pages(missed)
             return results
         finally:
             await b.close()
 
 
-def _parse_prices(texts: dict) -> dict:
+def _parse_prices(texts: dict, expected_day=None) -> dict:
     """从页面文本解析价格
 
     Args:
@@ -323,9 +333,19 @@ def _parse_prices(texts: dict) -> dict:
     """
     results = {}
     for variety, cfg in SMM_VARIETIES.items():
-        text = texts.get(cfg["page"], "")
+        if cfg["page"] not in texts:
+            continue
+        text = texts[cfg["page"]]
         m = re.search(cfg["pattern"], text)
         if m:
+            if expected_day:
+                # 只看均价后的涨跌、单位、日期三列，禁止跨行借用下一品种日期。
+                unit = "美元/吨" if variety == "ADC12_JAPAN_CIF" else "元/吨"
+                tail = text[m.end():m.end()+64]
+                stamp = re.match(r"\s*[^\s]*[ \t]+" + unit + r"[ \t]+((?:\d{4}-)?\d{2}-\d{2})(?=\s|$)", tail)
+                if not stamp or stamp[1] not in (expected_day, expected_day[5:]):
+                    logger.warning("%s 日期或单位不符，跳过", variety)
+                    continue
             low, high, avg = int(m.group(1)), int(m.group(2)), int(m.group(3))
             # 简单合理性检查：低价 ≤ 均价 ≤ 高价，且都在 100-1000000 区间
             # ⚠️ 2026-10-15 上限由 100000 放宽到 1000000：电解铜报价约 11 万元/吨

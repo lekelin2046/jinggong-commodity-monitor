@@ -97,6 +97,7 @@ class CcmnFetcher(BaseFetcher):
            故本方法**不能**用于历史回填；需要历史请用会员接口
            `POST /metalquote/query`（见下方 _history_guard 说明）。
         """
+        self.verified_day = None
         requested = target_date
         if target_date is None:
             target_date = datetime.now().strftime("%Y-%m-%d")
@@ -137,8 +138,7 @@ class CcmnFetcher(BaseFetcher):
         logger.info("ccmn %s 长江现货返回 %d 个品种", target_date, len(price_list))
 
         # 防御：显式请求历史日期时校验实际数据日，避免静默产出「假历史」。
-        # 仅当调用方明确传入非今日的日期才校验 —— 今日请求在早间可能拿到前一日
-        # 已发布数据（源未更新），那属正常，不应误报。
+        # 历史查询保留原诊断，日常抓取也必须验证每条数据的发布日期。
         today = datetime.now().strftime("%Y-%m-%d")
         if requested and requested != today:
             actual = price_list[0].get("publishDate") if price_list else None
@@ -149,6 +149,13 @@ class CcmnFetcher(BaseFetcher):
                     f"历史数据需走会员接口 /metalquote/query（返回 isLogin=false 即未登录）。"
                 )
                 return {}
+
+        dates = {str(i.get("publishDate") or "")[:10] for i in price_list}
+        if dates == {target_date}:
+            self.verified_day = target_date
+        else:
+            logger.warning("长江返回非目标日数据，跳过 %s", dates)
+            return {}
 
         # 按品种名映射
         for item in price_list:

@@ -85,7 +85,8 @@ def fetch_ccmn() -> dict:
     print("  [长江有色] 抓取 ...", end=" ", flush=True)
     try:
         from jinggong_monitor.fetcher_ccmn import CcmnFetcher
-        raw = CcmnFetcher().fetch()
+        from jinggong_monitor.quote_pool import ccmn
+        raw = ccmn(CcmnFetcher, LIVE_CCMN)
     except Exception as e:
         print(f"失败：{e}")
         return {}
@@ -100,7 +101,7 @@ async def fetch_smm() -> dict:
     print("  [SMM] 抓取 ...", end=" ", flush=True)
     try:
         from jinggong_monitor.fetcher_smm import _fetch_smm_raw
-        raw = await asyncio.wait_for(_fetch_smm_raw(), timeout=150)
+        raw = await asyncio.wait_for(_fetch_smm_raw(keys=SMM_KEY_MAP), timeout=150)
     except asyncio.TimeoutError:
         print("超时（150s）")
         raw = {}
@@ -245,6 +246,9 @@ def main() -> int:
 
     today = datetime.now().strftime("%Y-%m-%d")
 
+    for key, *_, status in SPEC:
+        if status == "live" and key not in prices:
+            print(f"GAP {key}")
     if args.dry_run:
         tmp: dict = {}
         for code, raw in prices.items():

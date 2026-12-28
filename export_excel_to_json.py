@@ -159,6 +159,8 @@ def export(excel_path: str, output_path: str):
     }
 
     # 原子写 + 写前备份（备份落 backups/精工/，同一自然日一份）
+    from jinggong_monitor.quote_status import keep_history
+    keep_history(output_path, output)
     atomic_write_json(output_path, output, indent=2,
                       backup=True,
                       backup_dir=SCRIPT_DIR / "backups" / "精工")
@@ -191,6 +193,8 @@ def export_from_db(output_path: str, excel_path: Path = DEFAULT_EXCEL) -> bool:
         print("ERROR: 库内精工数据为空，回退 Excel 解析", file=sys.stderr)
         return False
 
+    from jinggong_monitor.quote_status import keep_history
+    keep_history(output_path, doc)
     atomic_write_json(output_path, doc, indent=2,
                       backup=True, backup_dir=SCRIPT_DIR / "backups" / "精工")
     print(f"OK: {doc['total_days']} days exported (source: SQLite)")

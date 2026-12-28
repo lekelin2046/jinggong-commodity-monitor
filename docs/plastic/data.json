@@ -38026,5 +38026,10 @@
    "AL_ALSI10MNMG": 19550.0,
    "AL_ADC12_AH": 19500.0
   }
+ },
+ "gap_status": {
+  "2026-12-22": {
+   "CB_COALTAR": "failed"
+  }
  }
 }

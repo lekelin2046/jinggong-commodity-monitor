@@ -1973,6 +1973,14 @@
   "PP_T30S": "PP T30S",
   "PRND": "镨钕金属"
  },
+ "gap_status": {
+  "2026-12-23": {
+   "PP_EP548R": "unquoted"
+  },
+  "2026-12-24": {
+   "PP_EP548R": "unquoted"
+  }
+ },
  "last_updated": "2026-12-28",
  "meta": {
   "AG": {

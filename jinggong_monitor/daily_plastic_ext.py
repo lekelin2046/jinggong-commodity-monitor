@@ -129,7 +129,7 @@ def fetch_smm_aluminum() -> dict[str, float]:
     """SMM 铝 6 品种（复用 fetcher_smm 的 cookies + SSR 解析）"""
     from jinggong_monitor.fetcher_smm import _fetch_smm_raw, SMM_VARIETIES
     try:
-        raw = asyncio.run(_fetch_smm_raw())
+        raw = asyncio.run(_fetch_smm_raw(keys=SMM_KEY_MAP))
     except Exception as e:                        # noqa: BLE001
         logger.error("SMM 抓取异常：%s: %s", type(e).__name__, e)
         return {}
@@ -205,6 +205,7 @@ def main():
             print(f"    ✓ {NEW_VARIETIES[dk]['name']:18s} {v:>8,.0f} 元/吨")
         miss = [dk for dk in SMM_KEY_MAP.values() if dk not in smm]
         for dk in miss:
+            print(f"GAP {dk}")
             print(f"    ✗ {NEW_VARIETIES[dk]['name']:18s} 未取到（留空）")
 
     # ---- 2. 百川盈孚 煤焦油 ----
@@ -216,6 +217,7 @@ def main():
             chg = "" if ct["change"] is None else f"（{ct['change_word']}{abs(ct['change']):.0f}）"
             print(f"    ✓ {NEW_VARIETIES['CB_COALTAR']['name']:18s} {ct['price']:>8,.0f} 元/吨  {ct['date']} {chg}")
         else:
+            print("GAP CB_COALTAR")
             print(f"    ✗ {NEW_VARIETIES['CB_COALTAR']['name']:18s} 未取到（留空）")
 
     # ---- 3. 隆众资讯 15 品种 ----
@@ -227,6 +229,7 @@ def main():
             print(f"    ✓ {NEW_VARIETIES[dk]['name']:18s} {p:>8,.0f} 元/吨  {d}")
         lz_all = {v for v in LZ_KEY_MAP.values()}
         for dk in sorted(lz_all - set(lz)):
+            print(f"GAP {dk}")
             print(f"    ✗ {NEW_VARIETIES[dk]['name']:18s} 未取到（留空）")
 
     # ---- 汇总 ----

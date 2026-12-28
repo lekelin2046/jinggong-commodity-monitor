@@ -108,7 +108,8 @@ def fetch_ccmn() -> dict:
     print("  [长江有色] 抓取 ...", end=" ", flush=True)
     try:
         from jinggong_monitor.fetcher_ccmn import CcmnFetcher
-        raw = CcmnFetcher().fetch()
+        from jinggong_monitor.quote_pool import ccmn
+        raw = ccmn(CcmnFetcher, LIVE_CCMN)
     except Exception as e:                                         # noqa: BLE001
         print(f"失败：{e}")
         return {}
@@ -124,7 +125,7 @@ async def fetch_smm() -> dict:
     try:
         from jinggong_monitor.fetcher_smm import _fetch_smm_raw
         # 4 个页面（aluminum / magnesium / alloy_chart / copper），超时给足 210s
-        raw = await asyncio.wait_for(_fetch_smm_raw(), timeout=210)
+        raw = await asyncio.wait_for(_fetch_smm_raw(keys=SMM_KEY_MAP), timeout=210)
     except asyncio.TimeoutError:
         print("超时（210s）")
         return {}
@@ -264,6 +265,9 @@ def main() -> int:
 
     today = datetime.now().strftime("%Y-%m-%d")
 
+    for key, *_, status in SPEC:
+        if status == "live" and key not in prices:
+            print(f"GAP {key}")
     if args.dry_run:
         tmp: dict = {}
         for code, raw in prices.items():

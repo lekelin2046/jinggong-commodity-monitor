@@ -99,8 +99,8 @@ def get_row(ws):
 async def fetch_ccmn() -> dict:
     print("  ccmn 长江现货...", end="", flush=True)
     from jinggong_monitor.fetcher_ccmn import CcmnFetcher
-    fetcher = CcmnFetcher()
-    raw = fetcher.fetch()
+    from jinggong_monitor.quote_pool import ccmn
+    raw = ccmn(CcmnFetcher, CCMN_KEYS)
     result = {}
     for ccmn_key, code in CCMN_KEYS.items():
         if ccmn_key in raw and raw[ccmn_key] is not None:
@@ -117,7 +117,8 @@ async def fetch_smm() -> dict:
     # （两页抓取约 20s + 重登录约 40s + 重抓约 20s），超时被取消后 SMM 全列归零。
     # 提到 260s，给重登录留足余量；正常路径仍只需 10-20s，不受影响。
     try:
-        prices = await asyncio.wait_for(_fetch_smm_raw(), timeout=260)
+        keys = ("ADC12", "A380", "AlSi9Cu3", "A356", "WenxiMG", "AM60B", "AZ91D", "ADC12_JAPAN_CIF")
+        prices = await asyncio.wait_for(_fetch_smm_raw(keys=keys), timeout=260)
     except asyncio.TimeoutError:
         print(" 超时（260s）")
         return {}

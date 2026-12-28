@@ -112,6 +112,14 @@ async def _login_in_popup(page) -> bool:
     3. 登录成功后轮询等待会话生效，最长 60s，避免重访文章时抢跑
        （实测一次登录约需 26s 才真正生效，原代码仅 sleep(5) 必抢跑）。
     """
+    # 同一轮精工、蜂巢共享账号。遇短信验证时避免重复发送。
+    marker = COOKIE_FILE.with_name("asianmetal_sms_required")
+    try:
+        if marker.exists() and 0 <= datetime.now().timestamp() - marker.stat().st_mtime < 1800:
+            logger.warning("近期已触发亚洲金属网短信验证，暂停重复登录")
+            return False
+    except OSError as exc:
+        logger.warning("读取短信验证状态失败: %s", exc)
     am_user, am_pass = require_asianmetal()
     try:
         # 先登出，避免"此用户已在线"(-50)
@@ -149,6 +157,13 @@ async def _login_in_popup(page) -> bool:
             # 账号在线提示 → 强制进入（不盲目重登）
             try:
                 body = await page.inner_text("body", timeout=2000)
+                if "验证码" in body and ("绑定手机号" in body or "短信验证码" in body):
+                    try:
+                        marker.touch()
+                    except OSError as exc:
+                        logger.warning("记录短信验证状态失败: %s", exc)
+                    logger.warning("亚洲金属网要求手机验证，请在本机交互登录后补抓")
+                    return False
                 if "在线" in body or "此账号" in body:
                     logger.info("检测到账号在线提示，点击强制进入")
                     if await _handle_already_online(page):

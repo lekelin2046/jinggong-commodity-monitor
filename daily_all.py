@@ -143,7 +143,7 @@ PLATES: List[Dict] = [
     },
     {
         "key": "plastic",
-        "name": "诺博内外饰 13 牌号 + 诺博橡胶 21 项",
+        "name": "诺博内外饰与橡胶",
         "cmds": [["jinggong_monitor/daily_plastic.py"],
                  ["jinggong_monitor/daily_plastic_ext.py"]],
         "json": "docs/plastic/data.json",
@@ -151,14 +151,14 @@ PLATES: List[Dict] = [
     },
     {
         "key": "mand",
-        "name": "曼德热系统 13 项",
+        "name": "曼德热系统 14 项",
         "cmds": [["mand_update.py"]],
         "json": "docs/mand/data.json",
         "check": "json",
     },
     {
         "key": "finest",
-        "name": "蜂巢汽车 13 项",
+        "name": "蜂巢汽车 12 项在采",
         "cmds": [["finest_update.py"]],
         "json": "docs/finest/data.json",
         "check": "json",
@@ -206,6 +206,13 @@ def _json_incomplete(json_rel: str) -> Tuple[bool, str]:
     if today not in data:
         return True, "当日无数据行"
 
+    active = [k for k in doc.get("varieties", []) if doc.get("status", {}).get(k) != "paused"]
+    missing = [k for k in active if data[today].get(k) in (None, "")]
+    if missing:
+        return True, "缺少 " + ", ".join(missing)
+    if active:
+        return False, f"当日 {len(active)} 个在采品种齐全"
+
     # 日期键为 YYYY-MM-DD，字典序即时间序
     history = [d for d in sorted(data) if d < today][-BASELINE_DAYS:]
     if not history:
@@ -239,19 +246,9 @@ def _credential_warnings() -> List[str]:
 
 
 def _post_check(plates: List[Dict]) -> List[str]:
-    """跑完后复核每个 json 板块「近几日」的完整度。失败不阻断，只进告警。
-
-    为什么要看近几日而不只看当日：2026-10-17 隆众 token 到期后，10-19 那轮
-    照常「✓ 完成」并推送（当日有行、只是品种大半为空），直到三天后人工
-    看图表才发现。故此处以「近 POST_CHECK_DAYS 个有数据日」为窗口，
-    任一日的品种数低于窗口内峰值即视为有留空。
-
-    与 --check 模式的判据同源，但此处**不做补跑**，只要求「看得到」。
-    """
+    """按近期交易日逐项复核，即使连续多日缺同一个品种也能发现。"""
     issues: List[str] = []
     for p in plates:
-        if p.get("check") != "json":
-            continue
         try:
             issues.extend(_recent_gaps(p["json"], p["name"]))
         except Exception as e:  # noqa: BLE001
@@ -260,7 +257,7 @@ def _post_check(plates: List[Dict]) -> List[str]:
 
 
 def _recent_gaps(json_rel: str, plate_name: str) -> List[str]:
-    """近 POST_CHECK_DAYS 个有数据日里，品种数低于窗口峰值的日子。"""
+    """复核最近几个国内交易日，LME 单独排除休市及正常延迟。"""
     p = SCRIPT_DIR / json_rel
     if not p.is_file():
         return [f"{plate_name}：数据文件不存在（{json_rel}）"]
@@ -273,13 +270,17 @@ def _recent_gaps(json_rel: str, plate_name: str) -> List[str]:
     if not data:
         return [f"{plate_name}：data 段为空"]
 
-    days = sorted(data)[-POST_CHECK_DAYS:]
-    peak = max(_filled(data[d]) for d in days)
+    from jinggong_monitor.quote_status import gaps
     out = []
-    for d in days:
-        n = _filled(data[d])
-        if n < peak:
-            out.append(f"{plate_name}：{d} 仅 {n} 个品种（窗口峰值 {peak}），疑有留空")
+    day = date.today()
+    remaining = POST_CHECK_DAYS
+    while remaining:
+        if is_trading_day(day):
+            missing = gaps(doc, day)
+            if missing:
+                out.append(f"{plate_name}：{day} 缺 " + "、".join(missing))
+            remaining -= 1
+        day -= timedelta(days=1)
     return out
 
 
@@ -328,6 +329,12 @@ def _run_cmd(cmd: List[str], timeout: Optional[int] = None) -> Tuple[bool, float
     dur = time.time() - t0
     out = (r.stdout or "") + (r.stderr or "")
     _dump_subprocess_output(out, f"rc={r.returncode}, {dur:.1f}s")
+    if r.returncode == 0 and "--dry-run" not in cmd:
+        try:
+            from jinggong_monitor.quote_status import record
+            record(cmd[0], out)
+        except Exception as exc:
+            print(f"  ⚠️ 缺价原因未写入：{exc}")
     tail = [ln for ln in out.strip().splitlines() if ln.strip()][-6:]
     if r.returncode == 0:
         print(f"  ✓ {label} 完成（{dur:.0f}s）")
@@ -464,6 +471,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="只列出步骤，不实跑")
     args = ap.parse_args()
 
+    from jinggong_monitor.quote_pool import begin
+    begin(ENV)
     mode = "补差" if args.check else "全量"
     today = date.today()
 
