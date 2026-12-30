@@ -8,6 +8,7 @@
 #   bash run.sh daily --dry-run    # 只列出步骤，不实跑（验证用）
 #   bash run.sh check              # 等价于 daily --check
 #   bash run.sh tungsten           # 21:00 钨粉：取官方报价表图存证并打印，不写表
+#   bash run.sh am                 # 09:00 亚洲金属网：登录保鲜 + 上一交易日缺口回填
 #
 # 背景
 # ----
@@ -53,9 +54,14 @@ case "$SUBCMD" in
         # refetch_tungsten_fill.py --date <日期> --price <价格>
         exec "$VENV_PYTHON" refetch_tungsten_fill.py --date "$(date +%F)" --dry
         ;;
+    am)
+        # 09:00 亚洲金属网：先用账号登录并落盘 cookies（此时账号通常不在线），
+        # 再只回填上一交易日仍为空的镁锭/稀土格子
+        exec "$VENV_PYTHON" tools/am_morning.py
+        ;;
     *)
         echo "未知子命令: $SUBCMD" >&2
-        echo "用法: bash run.sh [daily|check|tungsten]" >&2
+        echo "用法: bash run.sh [daily|check|tungsten|am]" >&2
         exit 1
         ;;
 esac
