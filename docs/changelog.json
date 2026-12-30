@@ -35489,6 +35489,16 @@
       "source": "auto_cron",
       "editor": "—",
       "commit": "8467a2a07149f13197f091a750783f1bcf334709"
+    },
+    {
+      "ts": "2026-12-30T09:01:30",
+      "date_row": "2026-12-29",
+      "code": "LME_AL",
+      "old": null,
+      "new": 2560.0,
+      "source": "auto_cron",
+      "editor": "—",
+      "commit": "36fe15c730f9ec74970eab520d6ea1c3f24250f9"
     }
   ]
 }
