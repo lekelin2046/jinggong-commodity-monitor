@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>
+(function () {
+  var CFG = {"board": "_portal", "prompt": false, "probe": "", "map": [["/mand/yoy_base.json", ""], ["/plastic/data.json", ""], ["/plastic/data.json", ""], ["/finest/data.json", ""], ["/mand/data.json", ""], ["/data.json", ""]]};
+  var LS = "bd_tok_" + CFG.board;
+
+  // 发布副本里需要隐藏的入口（例如 editor.html 不随 Traesite 发布）
+  if (CFG.hide) {
+    var st = document.createElement("style");
+    st.textContent = CFG.hide.join(",") + "{display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function b64ToBytes(s) {
+    var b = atob(s), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  function textOf(buf) { return new TextDecoder("utf-8").decode(buf); }
+
+  async function derive(token, salt, iter) {
+    var base = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(token), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  }
+
+  async function decryptUrl(url, token) {
+    var r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("cipher-missing");
+    var box = await r.json();
+    var key = await derive(token, b64ToBytes(box.salt), box.iter);
+    var plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(box.iv) }, key, b64ToBytes(box.ct));
+    return textOf(plain);
+  }
+
+  function mount(el) {
+    if (document.body) document.body.appendChild(el);
+    else document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(el); });
+  }
+
+  function showGate(msg) {
+    var old = document.getElementById("bd-gate");
+    if (old) { if (msg) old.querySelector(".bd-msg").textContent = msg; return; }
+    var d = document.createElement("div");
+    d.id = "bd-gate";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);backdrop-filter:blur(3px)";
+    d.innerHTML =
+      '<div style="width:320px;max-width:88vw;background:#fff;border-radius:14px;padding:26px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:-apple-system,PingFang SC,sans-serif">' +
+      '<div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">该看板需要访问令牌</div>' +
+      '<div style="font-size:12px;color:#64748b;margin-bottom:16px">输入令牌后可正常查看，本浏览器会记住</div>' +
+      '<input id="bd-gate-in" type="password" placeholder="请输入访问令牌" autocomplete="off" ' +
+      'style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;outline:none">' +
+      '<button id="bd-gate-btn" style="width:100%;margin-top:12px;padding:10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;cursor:pointer">解锁</button>' +
+      '<div class="bd-msg" style="margin-top:10px;font-size:12px;color:#dc2626;min-height:16px"></div>' +
+      "</div>";
+    mount(d);
+    var input = d.querySelector("#bd-gate-in");
+    var btn = d.querySelector("#bd-gate-btn");
+    var msgEl = d.querySelector(".bd-msg");
+    async function submit() {
+      var tok = input.value.trim();
+      if (!tok) return;
+      btn.disabled = true;
+      msgEl.textContent = "校验中…";
+      try {
+        await decryptUrl(new URL(CFG.probe, document.baseURI).href, tok);
+        localStorage.setItem(LS, tok);
+        location.reload();
+      } catch (e) {
+        msgEl.textContent = "令牌无效，请重新输入";
+        btn.disabled = false;
+      }
+    }
+    btn.addEventListener("click", submit);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+  }
+
+  var origFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    try {
+      var url = new URL(typeof input === "string" ? input : input.url, document.baseURI);
+      var path = url.pathname;
+      var hit = null;
+      for (var i = 0; i < CFG.map.length; i++) {
+        var key = CFG.map[i][0];
+        if (path.length >= key.length && path.slice(-key.length) === key) { hit = CFG.map[i]; break; }
+      }
+      if (hit) {
+        var token = localStorage.getItem(LS);
+        var locked = function () {
+          return new Response('{"locked":true}', { status: 403, headers: { "Content-Type": "application/json" } });
+        };
+        if (!token) {
+          if (CFG.prompt) showGate("");
+          return Promise.resolve(locked());
+        }
+        return decryptUrl(new URL(hit[1], document.baseURI).href, token).then(function (text) {
+          return new Response(text, { status: 200, headers: { "Content-Type": "application/json" } });
+        }).catch(function () {
+          localStorage.removeItem(LS);
+          if (CFG.prompt) showGate("令牌已失效，请重新输入");
+          return locked();
+        });
+      }
+    } catch (e) { /* 交给原始 fetch */ }
+    return origFetch(input, init);
+  };
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大宗原材料价格监控 · 总入口</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh;padding:32px 20px 40px}
+.wrap{max-width:1040px;margin:0 auto}
+.header{margin-bottom:26px}
+.header h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+.header p{color:#64748b;font-size:13px;margin-top:6px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:#64748b;font-size:12px;margin-top:10px}
+.meta b{color:#334155;font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-decoration:none;color:inherit;border-left:3px solid #cbd5e1;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.09)}
+.card .top{display:flex;align-items:center;gap:8px}
+.card h3{font-size:15px;font-weight:600}
+.card .tag{font-size:10px;padding:2px 7px;border-radius:4px;background:#f1f5f9;color:#64748b}
+.card .desc{color:#64748b;font-size:12px;line-height:1.7;margin-top:8px;flex:1}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#94a3b8}
+.card .go{font-weight:600}
+.c1{border-left-color:#2563eb}.c1 .go{color:#2563eb}
+.c2{border-left-color:#0d9488}.c2 .go{color:#0d9488}
+.c3{border-left-color:#7c3aed}.c3 .go{color:#7c3aed}
+.c4{border-left-color:#ea580c}.c4 .go{color:#ea580c}
+.c5{border-left-color:#16a34a}.c5 .go{color:#16a34a}
+
+.section-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#64748b;margin:26px 0 10px;letter-spacing:1px}
+.section-label .bar{width:3px;height:14px;border-radius:2px;background:#2563eb}
+.links{display:flex;gap:12px;flex-wrap:wrap}
+.link{background:#fff;border-radius:8px;padding:10px 16px;font-size:13px;color:#334155;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.link:hover{color:#2563eb}
+footer{margin-top:32px;text-align:center;color:#94a3b8;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>大宗原材料价格监控</h1>
+    <p>五个看板 · 每日自动抓取与更新</p>
+    <div class="meta">
+      <span>数据日期 <b id="d-last">—</b></span>
+      <span>精工历史 <b id="d-days">—</b> 个交易日</span>
+      <span>覆盖品种 <b id="d-codes">—</b> 项</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="card c1" href="jinggong/">
+      <div class="top"><h3>精工 · 大宗原材料</h3><span class="tag">总看板</span></div>
+      <div class="desc">铝、铜、硅、镁、钨、不锈钢、铁矿、焦炭、WTI 原油等 26 个品种，含日价格明细、月度均价与年度趋势。</div>
+      <div class="foot"><span id="s-jg">—</span><span class="go">进入 →</span></div>
+    </a>
+    <a class="card c2" href="mand/">
+      <div class="top"><h3>曼德热系统</h3></div>
+      <div class="desc">长江有色 3 项 + SMM 4 项等热系统相关原材料，共 14 个品种。</div>
+      <div class="foot"><span id="s-md">—</span><span class="go">进入 →</span></div>
+    </a>
+    <a class="card c3" href="finest/">
+      <div class="top"><h3>蜂巢汽车</h3></div>
+      <div class="desc">长江有色 2 项 + SMM 5 项 + 卓创 2 项 + 亚洲金属网稀土 3 项，含 2020 年以来长周期数据。</div>
+      <div class="foot"><span id="s-fn">—</span><span class="go">进入 →</span></div>
+    </a>
+    <a class="card c4" href="plastic/">
+      <div class="top"><h3>诺博内外饰（塑料）</h3></div>
+      <div class="desc">PC / ABS / PP 等 35 个橡塑牌号，覆盖 2020 年以来价格。</div>
+      <div class="foot"><span id="s-pl">—</span><span class="go">进入 →</span></div>
+    </a>
+    <a class="card c5" href="rubber/">
+      <div class="top"><h3>诺博橡胶</h3></div>
+      <div class="desc">天然橡胶、合成橡胶等橡胶类原材料价格走势。</div>
+      <div class="foot"><span>—</span><span class="go">进入 →</span></div>
+    </a>
+  </div>
+
+  <div class="section-label"><span class="bar"></span>其他</div>
+  <div class="links">
+    <a class="link" href="changelog.html">变更记录</a>
+    <a class="link" href="monthly-report/2026年10月份大宗物料市场快报.html">2026 年 10 月大宗物料市场快报</a>
+  </div>
+
+  <footer>数据每日 15:00 自动抓取 · 17:00 补差 · 仅供内部参考</footer>
+</div>
+
+<script>
+const BOARDS = [
+  { url: "data.json",          days: "s-jg" },
+  { url: "mand/data.json",     days: "s-md" },
+  { url: "finest/data.json",   days: "s-fn" },
+  { url: "plastic/data.json",  days: "s-pl" },
+];
+
+(async () => {
+  try {
+    const r = await fetch("data.json?ts=" + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const data = j.data || {};
+    const dates = Object.keys(data).sort();
+    const last = dates[dates.length - 1] || "—";
+    document.getElementById("d-last").textContent = last;
+    document.getElementById("d-days").textContent = dates.length;
+    document.getElementById("d-codes").textContent = (j.varieties || []).length;
+  } catch (e) {
+    /* 数据缺失时保持占位符，不影响导航 */
+  }
+
+  await Promise.all(BOARDS.map(async b => {
+    const el = document.getElementById(b.days);
+    if (!el) return;
+    try {
+      const r = await fetch(b.url + "?ts=" + Date.now());
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      const dates = Object.keys(j.data || {}).sort();
+      el.textContent = dates.length
+        ? `${dates.length} 天 · 至 ${dates[dates.length - 1]}`
+        : "暂无数据";
+    } catch (e) {
+      el.textContent = e.message === "403" ? "需令牌查看" : "数据未就绪";
+    }
+  }));
+})();
+</script>
+</body>
+</html>
